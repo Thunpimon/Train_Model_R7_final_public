@@ -1,0 +1,14 @@
+=== Classification Report (Test Set) - model_eff_b0_8b_50e_lr1_640_editfolder ===
+
+                   precision    recall  f1-score   support
+
+          01_Good     0.8421    1.0000    0.9143        16
+  02_Out_of_Focus     0.9375    0.9375    0.9375        16
+03_Tracking_Error     1.0000    0.8750    0.9333        16
+04_Over_Saturated     0.9375    0.9375    0.9375        16
+       05_No_Star     1.0000    1.0000    1.0000        16
+     06_Satellite     0.9333    0.8750    0.9032        16
+
+         accuracy                         0.9375        96
+        macro avg     0.9417    0.9375    0.9376        96
+     weighted avg     0.9417    0.9375    0.9376        96

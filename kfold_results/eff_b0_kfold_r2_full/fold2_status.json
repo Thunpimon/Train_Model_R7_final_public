@@ -1,0 +1,6 @@
+{
+    "completed": true,
+    "run_tag": "fold2",
+    "best_val_acc": 0.964329643296433,
+    "n_epochs_ran": 30
+}

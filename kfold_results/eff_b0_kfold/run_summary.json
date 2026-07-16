@@ -1,0 +1,145 @@
+{
+    "model_info": {
+        "architecture": "efficientnet_b0",
+        "device": "cuda",
+        "num_classes": 6
+    },
+    "environment": {
+        "gpu_name": "NVIDIA GeForce RTX 3060 Ti"
+    },
+    "run_config": {
+        "start_time": "2026-07-13 11:23:23",
+        "end_time": "2026-07-13 12:31:32",
+        "total_duration_seconds": 4088.71,
+        "n_folds": 2,
+        "fold_epochs": 5,
+        "fold_patience": 3,
+        "final_epochs": 5,
+        "final_patience": 3,
+        "batch_size": 10,
+        "img_size": 640,
+        "lr": 0.001,
+        "test_holdout_per_class": 16
+    },
+    "kfold_result": {
+        "fold_val_acc": [
+            0.9145141451414515,
+            0.9374743747437474
+        ],
+        "mean_val_acc": 0.9259942599425994,
+        "std_val_acc": 0.011480114801147967
+    },
+    "final_model_result": {
+        "test_acc": 0.9270833333333334,
+        "best_val_acc_during_final_training": 0.9282786885245902,
+        "classification_report": {
+            "01_Good": {
+                "precision": 0.7894736842105263,
+                "recall": 0.9375,
+                "f1-score": 0.8571428571428571,
+                "support": 16.0
+            },
+            "02_Out_of_Focus": {
+                "precision": 0.8421052631578947,
+                "recall": 1.0,
+                "f1-score": 0.9142857142857143,
+                "support": 16.0
+            },
+            "03_Tracking_Error": {
+                "precision": 1.0,
+                "recall": 0.9375,
+                "f1-score": 0.967741935483871,
+                "support": 16.0
+            },
+            "04_Over_Saturated": {
+                "precision": 1.0,
+                "recall": 0.8125,
+                "f1-score": 0.896551724137931,
+                "support": 16.0
+            },
+            "05_No_Star": {
+                "precision": 1.0,
+                "recall": 0.9375,
+                "f1-score": 0.967741935483871,
+                "support": 16.0
+            },
+            "06_Satellite": {
+                "precision": 1.0,
+                "recall": 0.9375,
+                "f1-score": 0.967741935483871,
+                "support": 16.0
+            },
+            "accuracy": 0.9270833333333334,
+            "macro avg": {
+                "precision": 0.9385964912280702,
+                "recall": 0.9270833333333334,
+                "f1-score": 0.9285343503363527,
+                "support": 96.0
+            },
+            "weighted avg": {
+                "precision": 0.9385964912280702,
+                "recall": 0.9270833333333334,
+                "f1-score": 0.9285343503363527,
+                "support": 96.0
+            }
+        },
+        "confusion_matrix": [
+            [
+                15,
+                1,
+                0,
+                0,
+                0,
+                0
+            ],
+            [
+                0,
+                16,
+                0,
+                0,
+                0,
+                0
+            ],
+            [
+                1,
+                0,
+                15,
+                0,
+                0,
+                0
+            ],
+            [
+                1,
+                2,
+                0,
+                13,
+                0,
+                0
+            ],
+            [
+                1,
+                0,
+                0,
+                0,
+                15,
+                0
+            ],
+            [
+                1,
+                0,
+                0,
+                0,
+                0,
+                15
+            ]
+        ]
+    },
+    "class_to_idx": {
+        "01_Good": 0,
+        "02_Out_of_Focus": 1,
+        "03_Tracking_Error": 2,
+        "04_Over_Saturated": 3,
+        "05_No_Star": 4,
+        "06_Satellite": 5
+    }
+}

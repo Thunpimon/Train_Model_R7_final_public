@@ -1,0 +1,14 @@
+=== Classification Report (Test Set) - model_eff_b0_8b_50e_lr1_640_newnorm ===
+
+                   precision    recall  f1-score   support
+
+          01_Good     0.9375    0.9375    0.9375        16
+  02_Out_of_Focus     0.8824    0.9375    0.9091        16
+03_Tracking_Error     0.9333    0.8750    0.9032        16
+04_Over_Saturated     0.8333    0.9375    0.8824        16
+       05_No_Star     1.0000    1.0000    1.0000        16
+     06_Satellite     0.9286    0.8125    0.8667        16
+
+         accuracy                         0.9167        96
+        macro avg     0.9192    0.9167    0.9165        96
+     weighted avg     0.9192    0.9167    0.9165        96
