@@ -60,7 +60,7 @@ def check_dataset_distribution(dataset_path):
 # ==========================================
 if __name__ == "__main__":
     # ใส่ Path ของโฟลเดอร์ Dataset ของคุณที่นี่
-    dataset_path = r"D:\Internship\Train_Model_R7_final\final_dataset" 
+    dataset_path = r"D:\Internship\Train_Model_R7_final\raw_dataset" 
     
     print(f"กำลังตรวจสอบ Dataset ที่: {dataset_path}\n")
     check_dataset_distribution(dataset_path)

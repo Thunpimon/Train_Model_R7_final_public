@@ -1,4 +1,4 @@
-const MODEL_PATH = './eff_b0_kfold_r2_full.onnx';
+const MODEL_PATH = './eff_b0_kfold_add_focal_r2.onnx';
 const IMAGE_SIZE = 640;
 const CLASS_NAMES = ['Good', 'Out of Focus', 'Tracking Error', 'Over Saturated', 'No Star', 'Satellite'];
 const LOW_CONFIDENCE_THRESHOLD = 0.6;

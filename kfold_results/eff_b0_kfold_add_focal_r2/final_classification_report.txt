@@ -1,0 +1,14 @@
+=== Classification Report (Hold-out Test Set) - eff_b0_kfold_add_focal_r2 ===
+
+                   precision    recall  f1-score   support
+
+          01_Good     0.9375    0.9375    0.9375        16
+  02_Out_of_Focus     0.9412    1.0000    0.9697        16
+03_Tracking_Error     1.0000    1.0000    1.0000        16
+04_Over_Saturated     1.0000    0.9375    0.9677        16
+       05_No_Star     1.0000    1.0000    1.0000        16
+     06_Satellite     1.0000    1.0000    1.0000        16
+
+         accuracy                         0.9792        96
+        macro avg     0.9798    0.9792    0.9792        96
+     weighted avg     0.9798    0.9792    0.9792        96

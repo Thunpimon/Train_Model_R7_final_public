@@ -1,0 +1,18 @@
+{
+    "classes": [
+        "01_Good",
+        "02_Out_of_Focus",
+        "03_Tracking_Error",
+        "04_Over_Saturated",
+        "05_No_Star",
+        "06_Satellite"
+    ],
+    "class_to_idx": {
+        "01_Good": 0,
+        "02_Out_of_Focus": 1,
+        "03_Tracking_Error": 2,
+        "04_Over_Saturated": 3,
+        "05_No_Star": 4,
+        "06_Satellite": 5
+    }
+}
