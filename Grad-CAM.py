@@ -11,7 +11,7 @@ from pytorch_grad_cam.utils.model_targets import ClassifierOutputTarget
 model = efficientnet_b0(num_classes=6)
 # สมมติว่าไฟล์โมเดลของคุณชื่อ best_model.pth
 # model.load_state_dict(torch.load(r"D:\Internship\Train_Model_R7_final\models\model_eff_b0_8b_50e_lr1_640_delseed\best.pth"))
-model.load_state_dict(torch.load(r"D:\Internship\Train_Model_R7_final\kfold_results\eff_b0_kfold_add_focal_r2\final_best.pth", weights_only=True))
+model.load_state_dict(torch.load(r"D:\Internship\Train_Model_R7_final\kfold_results\eff_b0_kfold_add_focal_r3_edit\final_best.pth", weights_only=True))
 model.eval()
 
 # 2. กำหนดเลเยอร์ที่ต้องการดึงสายตาของโมเดลมาดู
@@ -19,7 +19,7 @@ model.eval()
 target_layers = [model.features[-1]]
 
 # 3. เตรียมรูปภาพที่ต้องการทดสอบ (เช่น ภาพที่มันทายผิด)
-image_path = r"D:\Internship\Train_Model_R7_final\test_img\260713SB0L_176.png"
+image_path = r"D:\Internship\Train_Model_R7_final\test_img\errormai.png"
 rgb_img = cv2.imread(image_path, 1)[:, :, ::-1] # อ่านภาพและแปลงเป็น RGB
 rgb_img = np.float32(rgb_img) / 255
 
@@ -36,7 +36,7 @@ cam = GradCAM(model=model, target_layers=target_layers)
 # ถ้าไม่กำหนด (targets=None) มันจะเอาคลาสที่มันทำนายได้คะแนนสูงสุดมาวาด
 # targets = [ClassifierOutputTarget(5)] 
 # targets = None
-targets = [ClassifierOutputTarget(3)]  # กำหนดคลาสที่ต้องการดู เช่น อยากรู้ว่าทำไมมันถึงคิดว่าเป็น Over Saturated (คลาส 3) 
+targets = [ClassifierOutputTarget(2)]  # กำหนดคลาสที่ต้องการดู เช่น อยากรู้ว่าทำไมมันถึงคิดว่าเป็น Over Saturated (คลาส 3) 
 
 # 5. สร้าง Heatmap และซ้อนทับบนรูปเดิม
 grayscale_cam = cam(input_tensor=input_tensor, targets=targets)
@@ -55,7 +55,7 @@ save_folder = r"D:\Internship\Train_Model_R7_final\gradcam_results"
 os.makedirs(save_folder, exist_ok=True)
 
 # 3. นำชื่อโฟลเดอร์มาประกอบรวมกับชื่อไฟล์รูป (จะรันออกเป็น D:\...\gradcam_results\cam_result1.jpg)
-save_path = os.path.join(save_folder, 'cam_result1_focal_r2.jpg')
+save_path = os.path.join(save_folder, 'cam_result3_focal_r2.jpg')
 
 # 4. บันทึกหรือแสดงผล
 cv2.imwrite(save_path, visualization[:, :, ::-1])

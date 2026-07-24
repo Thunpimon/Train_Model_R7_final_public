@@ -1,0 +1,6 @@
+{
+    "completed": true,
+    "run_tag": "final",
+    "best_val_acc": 0.912311981987517,
+    "n_epochs_ran": 30
+}
