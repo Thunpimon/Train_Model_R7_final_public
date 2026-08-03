@@ -8,6 +8,7 @@ const LOW_CONFIDENCE_THRESHOLD = 0.6;
 const upload = document.getElementById('upload');
 const dropZone = document.getElementById('dropZone');
 const runButton = document.getElementById('runButton');
+const exportButton = document.getElementById('exportButton');
 const clearButton = document.getElementById('clearButton');
 const resultsGrid = document.getElementById('resultsGrid');
 const modelStatus = document.getElementById('modelStatus');
@@ -43,6 +44,7 @@ function init() {
     applyResultFilter();
     upload.addEventListener('change', (event) => addFiles(event.target.files));
     runButton.addEventListener('click', runBatchInference);
+    exportButton.addEventListener('click', exportClassifiedImages);
     clearButton.addEventListener('click', clearAll);
     filterChips.addEventListener('click', (event) => {
         const chip = event.target.closest('.filter-chip');
@@ -176,7 +178,7 @@ function closeImageModal() {
     modalTopClass.textContent = '-';
     modalTopConfidence.textContent = '-';
     modalMeta.textContent = '-';
-    modalRankList.innerHTML = '<p>Run prediction to see Top-6 classes.</p>';
+    modalRankList.innerHTML = '<p>Run prediction to see all 6 quality groups.</p>';
 }
 
 async function runBatchInference() {
@@ -222,8 +224,81 @@ async function runBatchInference() {
         showGridMessage(`Inference failed: ${error.message}`);
     } finally {
         runButton.textContent = 'Run prediction';
+        exportButton.textContent = 'Download .zip';
         updateControls();
     }
+}
+
+async function exportClassifiedImages() {
+    const completedItems = getCompletedItems();
+    if (completedItems.length === 0) return;
+
+    exportButton.disabled = true;
+    exportButton.textContent = 'Preparing .zip...';
+
+    try {
+        await downloadClassifiedImagesZip(completedItems);
+    } catch (error) {
+        alert(`Could not create zip file: ${error.message}`);
+    } finally {
+        exportButton.textContent = 'Download .zip';
+        updateControls();
+    }
+}
+
+async function downloadClassifiedImagesZip(completedItems) {
+    if (!window.JSZip) {
+        throw new Error('ZIP library is not available. Please check your internet connection and reload the page.');
+    }
+
+    const zip = new JSZip();
+    CLASS_NAMES.forEach((className) => zip.folder(safeFolderName(className)));
+
+    completedItems.forEach((item) => {
+        const [top] = item.prediction.ranked;
+        const folderName = safeFolderName(top.className);
+        const fileName = uniqueExportFileName(item, completedItems);
+        zip.folder(folderName).file(fileName, item.file);
+    });
+
+    zip.file('classification_manifest.csv', toCsv(buildManifestRows(completedItems)));
+    const blob = await zip.generateAsync({ type: 'blob' });
+    downloadBlob(blob, `astro-classified-${formatDateStamp(new Date())}.zip`);
+}
+
+function buildManifestRows(completedItems) {
+    const rows = [
+        [
+            'file_name',
+            'predicted_class',
+            'top_confidence',
+            ...CLASS_NAMES.map((className) => `confidence_${toColumnName(className)}`),
+            'latency_ms',
+            'width',
+            'height',
+            'size_bytes',
+        ],
+    ];
+
+    completedItems.forEach((item) => {
+        const { ranked, latency } = item.prediction;
+        const [top] = ranked;
+        const confidenceByClass = Object.fromEntries(
+            ranked.map((prediction) => [prediction.className, prediction.probability]),
+        );
+        rows.push([
+            item.file.name,
+            top.className,
+            top.probability.toFixed(6),
+            ...CLASS_NAMES.map((className) => (confidenceByClass[className] ?? 0).toFixed(6)),
+            latency.toFixed(0),
+            item.dimensions?.width ?? '',
+            item.dimensions?.height ?? '',
+            item.file.size,
+        ]);
+    });
+
+    return rows;
 }
 
 function preprocessImage(imageElement) {
@@ -291,7 +366,7 @@ function renderModalPrediction(item) {
     if (!item.prediction) {
         modalTopClass.textContent = '-';
         modalTopConfidence.textContent = 'Prediction not run yet';
-        modalRankList.innerHTML = '<p>Run prediction to see Top-6 classes.</p>';
+        modalRankList.innerHTML = '<p>Run prediction to see all 6 quality groups.</p>';
         return;
     }
 
@@ -434,6 +509,7 @@ function setCardStatus(card, text, state) {
 
 function updateControls() {
     runButton.disabled = queuedItems.length === 0 || modelStatus.classList.contains('error');
+    exportButton.disabled = getCompletedItems().length === 0 || !window.JSZip;
     clearButton.disabled = queuedItems.length === 0;
 }
 
@@ -492,4 +568,58 @@ function formatBytes(bytes) {
 function formatDimensions(dimensions) {
     if (!dimensions) return 'Size pending';
     return `${dimensions.width} x ${dimensions.height}px`;
+}
+
+function getCompletedItems() {
+    return queuedItems.filter((item) => item.prediction);
+}
+
+function safeFolderName(value) {
+    return value.replace(/[<>:"/\\|?*]+/g, '-').trim();
+}
+
+function toColumnName(value) {
+    return value.toLowerCase().replace(/[^a-z0-9]+/g, '_').replace(/^_|_$/g, '');
+}
+
+function uniqueExportFileName(item, allItems) {
+    const sameNameIndex = allItems
+        .filter((candidate) => candidate.file.name === item.file.name)
+        .findIndex((candidate) => candidate.id === item.id);
+
+    if (sameNameIndex <= 0) return item.file.name;
+
+    const dotIndex = item.file.name.lastIndexOf('.');
+    if (dotIndex <= 0) return `${item.file.name}-${sameNameIndex + 1}`;
+
+    return `${item.file.name.slice(0, dotIndex)}-${sameNameIndex + 1}${item.file.name.slice(dotIndex)}`;
+}
+
+function toCsv(rows) {
+    return rows
+        .map((row) => row.map((value) => `"${String(value).replace(/"/g, '""')}"`).join(','))
+        .join('\n');
+}
+
+function downloadBlob(blob, fileName) {
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement('a');
+    link.href = url;
+    link.download = fileName;
+    document.body.appendChild(link);
+    link.click();
+    link.remove();
+    URL.revokeObjectURL(url);
+}
+
+function formatDateStamp(date) {
+    const pad = (value) => String(value).padStart(2, '0');
+    return [
+        date.getFullYear(),
+        pad(date.getMonth() + 1),
+        pad(date.getDate()),
+        '-',
+        pad(date.getHours()),
+        pad(date.getMinutes()),
+    ].join('');
 }

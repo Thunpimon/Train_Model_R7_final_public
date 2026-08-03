@@ -6,6 +6,7 @@
     <title>Astro Image Quality Lab</title>
     <link rel="stylesheet" href="style.css">
     <script src="https://cdn.jsdelivr.net/npm/onnxruntime-web/dist/ort.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js"></script>
 </head>
 <body>
     <main class="app-shell">
@@ -13,9 +14,12 @@
             <div>
                 <p class="eyebrow">ONNX browser inference</p>
                 <h1>Astro Image Quality Lab</h1>
-                <p class="subtitle">Upload multiple images, run the trained ONNX model in the browser, review Top-5 predictions, and summarize the current test batch.</p>
+                <p class="subtitle">Upload multiple astronomy images, run the trained ONNX model directly in the browser, review Top-6 class probabilities, and summarize image quality across the current test batch.</p>
             </div>
-            <div class="model-chip" id="modelStatus">Preparing model</div>
+            <div class="topbar-actions">
+                <div class="model-chip" id="modelStatus">Preparing model</div>
+                <span class="class-count-chip">6 quality classes</span>
+            </div>
         </section>
 
         <section class="metrics-grid" aria-label="Test summary">
@@ -47,7 +51,8 @@
                 </label>
 
                 <div class="controls">
-                    <button id="runButton" type="button" disabled>Run prediction</button>
+                    <button id="runButton" class="primary-action" type="button" disabled>Run prediction</button>
+                    <button id="exportButton" class="secondary" type="button" disabled>Download .zip</button>
                     <button id="clearButton" class="ghost" type="button" disabled>Clear all</button>
                 </div>
 
@@ -59,10 +64,19 @@
                     <div id="classDistribution" class="distribution empty">No predictions yet</div>
                 </div>
 
-                <!-- <div class="training-note">
-                    <h2>Training Performance</h2>
-                    <p>No training metrics file was found in this folder. Add an accuracy/loss summary or confusion matrix later and this panel can be connected to the real training results.</p>
-                </div> -->
+                <div class="class-guide" aria-label="Six class details">
+                    <div class="section-title">
+                        <h2>6-class quality groups</h2>
+                    </div>
+                    <ul>
+                        <li><span>Good</span><small>Usable image quality</small></li>
+                        <li><span>Out of Focus</span><small>Blurred star profile</small></li>
+                        <li><span>Tracking Error</span><small>Stars appear stretched</small></li>
+                        <li><span>Over Saturated</span><small>Highlights are clipped</small></li>
+                        <li><span>No Star</span><small>No usable star signal</small></li>
+                        <li><span>Satellite</span><small>Satellite trail detected</small></li>
+                    </ul>
+                </div>
             </aside>
 
             <section class="results-panel" aria-label="Prediction results">
@@ -81,7 +95,7 @@
                     </div>
                 </div>
                 <div id="resultsGrid" class="results-grid empty-state">
-                    <p>Upload images to start testing the model</p>
+                    <p>Upload images to classify them into 6 quality groups</p>
                 </div>
             </section>
         </section>
@@ -98,7 +112,7 @@
                 <div class="modal-image-frame">
                     <img id="modalImage" alt="">
                 </div>
-                <aside class="modal-prediction" aria-label="Top 5 prediction details">
+                <aside class="modal-prediction" aria-label="Top 6 prediction details">
                     <div>
                         <span class="modal-label">Top prediction</span>
                         <strong id="modalTopClass">-</strong>
@@ -106,7 +120,7 @@
                     </div>
                     <div class="modal-meta" id="modalMeta">-</div>
                     <div class="modal-rank-list" id="modalRankList">
-                        <p>Run prediction to see Top-5 classes.</p>
+                        <p>Run prediction to see all 6 class probabilities.</p>
                     </div>
                 </aside>
             </div>
@@ -124,7 +138,7 @@
                     <span class="status-pill">Queued</span>
                 </div>
                 <div class="prediction-main">
-                    <span class="label">Top prediction</span>
+                    <span class="label">Top quality group</span>
                     <strong class="top-class">-</strong>
                     <span class="top-confidence">-</span>
                     <span class="confidence-flag">Low confidence</span>
